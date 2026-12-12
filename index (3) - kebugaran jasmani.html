@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Protokol Uji Fisik &amp; Bleep Test | M. Faris Muhadriyan</title>
+  <style>
+    :root {
+      --bg: #0b132b;
+      --surface: #111c3a;
+      --card: #162447;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #263868;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.55; padding-bottom: 48px; }
+    header {
+      background: linear-gradient(135deg, #091024 0%, #1e3a8a 100%);
+      padding: 24px 16px;
+      border-bottom: 2px solid var(--primary);
+      text-align: center;
+    }
+    header .badge-top {
+      display: inline-block; background: rgba(59, 130, 246, 0.2); border: 1px solid var(--primary);
+      color: #93c5fd; font-size: 0.72rem; font-weight: 700; letter-spacing: 1px;
+      padding: 3px 10px; border-radius: 99px; text-transform: uppercase; margin-bottom: 8px;
+    }
+    header h1 { font-size: 1.45rem; margin-bottom: 4px; letter-spacing: -0.3px; }
+    header p { font-size: 0.88rem; color: #cbd5e1; }
+    .container { max-width: 980px; margin: 0 auto; padding: 16px; }
+    .tabs {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+      padding: 9px 15px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.85rem;
+      white-space: nowrap; transition: all 0.2s;
+    }
+    .tab-btn:hover { color: #fff; border-color: var(--primary); }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; margin-bottom: 16px;
+    }
+    .card h2 {
+      font-size: 1.1rem; margin-bottom: 12px; color: #93c5fd;
+      border-bottom: 1px solid var(--border); padding-bottom: 8px;
+    }
+    .card h3 { font-size: 0.98rem; margin: 14px 0 8px 0; color: #e2e8f0; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .stat-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; text-align: center;
+    }
+    .stat-box .label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-box .val { font-size: 1.45rem; font-weight: 700; color: var(--accent); margin-top: 4px; }
+    label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 4px; margin-top: 10px; }
+    input, select {
+      width: 100%; padding: 9px 12px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 0.92rem;
+    }
+    .btn {
+      display: inline-block; padding: 10px 16px; border: none; border-radius: 6px;
+      font-weight: 600; cursor: pointer; font-size: 0.88rem; margin-top: 12px; margin-right: 6px;
+      transition: opacity 0.2s; text-decoration: none;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-success { background: var(--accent); color: #0b132b; }
+    .btn-warning { background: var(--warning); color: #0b132b; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: #e2e8f0; }
+    .sync-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      padding: 14px; margin-top: 16px;
+    }
+    .sync-box h3 { margin-top: 0; font-size: 0.95rem; color: #93c5fd; }
+    .track {
+      position: relative; height: 52px; background: var(--bg); border: 2px dashed var(--primary);
+      border-radius: 8px; margin: 16px 0; overflow: hidden;
+    }
+    .track-label-left { position: absolute; left: 8px; top: 4px; font-size: 0.7rem; color: var(--muted); }
+    .track-label-right { position: absolute; right: 8px; top: 4px; font-size: 0.7rem; color: var(--muted); }
+    .runner {
+      position: absolute; top: 18px; left: 0%; width: 38px; height: 26px;
+      background: var(--accent); color: #0b132b; font-weight: 800; font-size: 0.75rem;
+      display: flex; align-items: center; justify-content: center; border-radius: 5px;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 8px; }
+    th, td { border: 1px solid var(--border); padding: 9px 10px; text-align: left; vertical-align: top; }
+    th { background: #1e3a8a; color: #fff; }
+    tr:nth-child(even) td { background: rgba(11, 19, 43, 0.45); }
+    .info-note {
+      background: rgba(59, 130, 246, 0.12); border-left: 4px solid var(--primary);
+      padding: 10px 14px; border-radius: 0 6px 6px 0; font-size: 0.85rem; margin: 12px 0; color: #e2e8f0;
+    }
+    .ref-list { padding-left: 20px; font-size: 0.86rem; color: #cbd5e1; }
+    .ref-list li { margin-bottom: 12px; }
+    .ref-list em { color: #93c5fd; }
+
+    /* PDF VIEWER STYLES */
+    .pdf-toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+      background: var(--surface); border: 1px solid var(--border); padding: 10px 14px;
+      border-radius: 8px; margin-bottom: 12px;
+    }
+    .pdf-frame-wrap {
+      width: 100%; height: 75vh; min-height: 520px; background: #091024;
+      border: 2px solid var(--border); border-radius: 8px; overflow: hidden;
+    }
+    .pdf-frame-wrap iframe {
+      width: 100%; height: 100%; border: none; display: block;
+    }
+    footer {
+      max-width: 980px; margin: 20px auto 0; padding: 14px 16px;
+      border-top: 1px solid var(--border); font-size: 0.78rem; color: var(--muted); text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="badge-top">Sport Science &amp; Physical Testing Protocol</div>
+  <h1>PROTOKOL UJI FISIK &amp; BLEEP TEST</h1>
+  <p>Disusun Khusus untuk: <strong>M. Faris Muhadriyan</strong> &bull; Edisi Validasi Lapangan</p>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="openTab('bleep', this)">1. Simulasi Bleep Test</button>
+    <button class="tab-btn" onclick="openTab('calc', this)">2. Kalkulator Lari &amp; HR</button>
+    <button class="tab-btn" onclick="openTab('plan', this)">3. Program 4 Minggu</button>
+    <button class="tab-btn" onclick="openTab('log', this)">4. Logbook, Excel &amp; JSON</button>
+    <button class="tab-btn" onclick="openTab('book', this)">5. Buku Panduan (PDF Viewer)</button>
+    <button class="tab-btn" onclick="openTab('ref', this)">6. Referensi Jurnal (7)</button>
+  </div>
+
+  <!-- TAB 1: BLEEP TEST -->
+  <div id="bleep" class="panel active">
+    <div class="card">
+      <h2>Simulasi Audio Bleep Test Lintasan 20 Meter (Protokol L&eacute;ger, 1988)</h2>
+      <p style="font-size:0.85rem; color:var(--muted);">
+        Pastikan volume perangkat aktif. Berlari bolak-balik 20 meter dan sentuh garis tepat atau sebelum bunyi <em>beep</em>.
+      </p>
+      <div class="grid-2" style="margin-top:12px;">
+        <div class="stat-box"><div class="label">Level / Balikan</div><div class="val" id="bt-lvl">1 / 1</div></div>
+        <div class="stat-box"><div class="label">Kecepatan Target</div><div class="val" id="bt-spd">8.5 km/j</div></div>
+        <div class="stat-box"><div class="label">Jarak Kumulatif</div><div class="val" id="bt-dist">0 m</div></div>
+        <div class="stat-box"><div class="label">Estimasi VO2 Max</div><div class="val" id="bt-vo2">18.4</div></div>
+      </div>
+
+      <div class="track">
+        <span class="track-label-left">GARIS A (0m)</span>
+        <span class="track-label-right">GARIS B (20m)</span>
+        <div class="runner" id="runner">20m</div>
+      </div>
+
+      <label for="start-lvl">Pilih Level Awal Latihan:</label>
+      <select id="start-lvl"></select>
+
+      <div>
+        <button class="btn btn-primary" onclick="startBleep()">Mulai Tes Audio</button>
+        <button class="btn btn-danger" onclick="stopBleep()">Berhenti</button>
+        <button class="btn btn-success" onclick="saveBleepToLog()">Simpan Skor ke Logbook</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Tabel Acuan Jarak Kumulatif Bleep Test (21 Level)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Level Selesai</th><th>Total Balikan (Shuttle)</th><th>Jarak (Meter)</th><th>Jarak (Km)</th><th>Kategori Umum</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Level 5</strong></td><td>41 kali</td><td>820 m</td><td>0,82 km</td><td>Pemula / Cukup</td></tr>
+            <tr><td><strong>Level 7</strong></td><td>61 kali</td><td>1.220 m</td><td>1,22 km</td><td>Standar kebugaran umum</td></tr>
+            <tr><td><strong>Level 9</strong></td><td>83 kali</td><td>1.660 m</td><td>1,66 km</td><td>Baik (target seleksi fisik)</td></tr>
+            <tr><td><strong>Level 11</strong></td><td>107 kali</td><td>2.140 m</td><td>2,14 km</td><td>Sangat baik / Atlet kompetitif</td></tr>
+            <tr><td><strong>Level 13</strong></td><td>133 kali</td><td>2.660 m</td><td>2,66 km</td><td>Atlet ketahanan (endurance)</td></tr>
+            <tr><td><strong>Level 21 (Penuh)</strong></td><td>247 kali</td><td>4.940 m</td><td>4,94 km</td><td>Batas maksimal protokol tes</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: KALKULATOR LARI & HR -->
+  <div id="calc" class="panel">
+    <div class="card">
+      <h2>Konversi Lari 5 Km ke Lari 12 Menit (Rumus Riegel 1981 &amp; Cooper 1968)</h2>
+      <div class="grid-2">
+        <div>
+          <label for="in-5k">Waktu Tempuh Lari 5 Km (Menit)</label>
+          <input type="number" id="in-5k" value="34" min="12" max="60" step="0.5" oninput="calcRun(); saveSettings();" />
+        </div>
+        <div>
+          <label for="in-age">Usia Anda (Tahun)</label>
+          <input type="number" id="in-age" value="22" min="15" max="65" oninput="calcHR(); saveSettings();" />
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:14px;">
+        <div class="stat-box"><div class="label">Pace Rata-Rata 5K</div><div class="val" id="out-pace">6:48 /km</div></div>
+        <div class="stat-box"><div class="label">Estimasi Lari 12 Menit</div><div class="val" id="out-12m">1.872 m</div></div>
+        <div class="stat-box"><div class="label">Estimasi VO2 Max</div><div class="val" id="out-vo2">30.7</div></div>
+        <div class="stat-box"><div class="label">HR Max (220 - Usia)</div><div class="val" id="out-hrmax">198 bpm</div></div>
+      </div>
+      <div class="info-note">
+        <strong>Catatan Validasi:</strong> Prediksi jarak 12 menit menggunakan eksponen ketahanan Riegel (1,06), sedangkan VO<sub>2</sub> max dihitung dengan persamaan Cooper Test: <code>(Jarak - 504,9) / 44,73</code>.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Perbedaan Zona Latihan: Pace &amp; Heart Rate (ACSM 2021; Seiler 2010)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Jenis Sesi</th><th>Zona HR</th><th>Rentang BPM</th><th>Patokan Pace</th><th>Sensasi Napas &amp; Fungsi Utama</th></tr>
+          </thead>
+          <tbody id="hr-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: PROGRAM 4 MINGGU -->
+  <div id="plan" class="panel">
+    <div class="card">
+      <h2>Program Latihan 4 Minggu (Menuju Target 2.400 Meter / 12 Menit)</h2>
+      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">
+        Wajib awali tiap sesi dengan pemanasan 5–10 menit dan akhiri pendinginan 5 menit. Hari Selasa, Kamis, dan Sabtu untuk istirahat atau latihan Samapta B.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Minggu</th><th>Senin (Interval)</th><th>Rabu (Easy Run)</th><th>Jumat (Tempo Run)</th><th>Minggu (Long Run / Tes)</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Minggu 1</strong><br>Adaptasi</td>
+              <td><strong>400m &times; 5 rep</strong><br>Target: 1:55–2:00/rep<br>Istirahat: 90 dtk jalan</td>
+              <td><strong>Lari Santai 3 km</strong><br>Pace: 7:00–7:30/km<br>(Zona 2 nyaman)</td>
+              <td><strong>Lari 12 Menit Nonstop</strong><br>Pace: 6:00/km<br>(Uji 1: min. 2.000m)</td>
+              <td><strong>Long Run 5 km</strong><br>Pace: 6:45–7:00/km<br>(Ritme stabil)</td>
+            </tr>
+            <tr>
+              <td><strong>Minggu 2</strong><br>Volume</td>
+              <td><strong>400m &times; 6 rep</strong><br>Target: 1:50–1:55/rep<br>Istirahat: 90 dtk jalan</td>
+              <td><strong>Lari Santai 3,5 km</strong><br>Pace: 7:00–7:30/km<br>(Fokus rileks)</td>
+              <td><strong>Lari 15 Menit Nonstop</strong><br>Pace: 5:50/km<br>(Tahan napas stabil)</td>
+              <td><strong>Long Run 6 km</strong><br>Pace: 6:45–7:15/km<br>(Bangun daya tahan)</td>
+            </tr>
+            <tr>
+              <td><strong>Minggu 3</strong><br>Puncak</td>
+              <td><strong>800m &times; 3 rep</strong><br>Target: 3:50–4:00/rep<br>Istirahat: 2 mnt jalan</td>
+              <td><strong>Lari Santai 4 km</strong><br>Pace: 7:00–7:30/km<br>(Pemulihan aktif)</td>
+              <td><strong>Lari 12 Menit Nonstop</strong><br>Pace: 5:20–5:30/km<br>(Uji 2: 2.200–2.250m)</td>
+              <td><strong>Long Run 6 km</strong><br>Pace: 6:45–7:15/km<br>(Simulasi ketahanan)</td>
+            </tr>
+            <tr>
+              <td><strong>Minggu 4</strong><br>Tapering</td>
+              <td><strong>400m &times; 4 rep</strong><br>Target: 1:55/rep<br>Istirahat: 2 mnt (ringan)</td>
+              <td><strong>Lari Santai 2,5 km</strong><br>Pace: 7:30/km<br>(Simpan energi)</td>
+              <td><strong>ISTIRAHAT TOTAL</strong><br>Hidrasi cukup &amp;<br>tidur 7–8 jam</td>
+              <td><strong>TES AKHIR 12 MENIT</strong><br>Target: <strong>2.400 meter</strong><br>(6 putaran @ 2:00)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: LOGBOOK, EXCEL & SINKRON JSON -->
+  <div id="log" class="panel">
+    <div class="card">
+      <h2>Logbook Uji Coba Lapangan (M. Faris Muhadriyan)</h2>
+      <p style="font-size:0.84rem; color:var(--muted);">
+        Setiap kolom dipisah secara presisi agar saat diunduh ke <strong>Excel (.XLS)</strong> atau <strong>CSV</strong> kolomnya langsung rapi tanpa perlu diatur ulang.
+      </p>
+      <div class="grid-2">
+        <div>
+          <label for="log-date">Tanggal Latihan / Tes</label>
+          <input type="date" id="log-date" />
+        </div>
+        <div>
+          <label for="log-type">Jenis Sesi</label>
+          <select id="log-type">
+            <option>Pre-Test Lari 12 Menit</option>
+            <option>Interval Kecepatan</option>
+            <option>Easy Run</option>
+            <option>Tempo Run</option>
+            <option>Long Run</option>
+            <option>Bleep Test</option>
+            <option>Post-Test Lari 12 Menit</option>
+          </select>
+        </div>
+        <div>
+          <label for="log-res">Hasil Uji (Jarak Meter / Level Bleep Test)</label>
+          <input type="text" id="log-res" placeholder="Contoh: 1.920 m atau Level 8/4" />
+        </div>
+        <div>
+          <label for="log-pace">Pace Rata-Rata (Contoh: 6:15 /km)</label>
+          <input type="text" id="log-pace" placeholder="Contoh: 6:15 /km" />
+        </div>
+        <div>
+          <label for="log-hr">HR Rata-Rata / VO2 Max (Contoh: 162 bpm)</label>
+          <input type="text" id="log-hr" placeholder="Contoh: 162 bpm" />
+        </div>
+        <div>
+          <label for="log-note">Catatan Lapangan / Skala Lelah (1–10)</label>
+          <input type="text" id="log-note" placeholder="Contoh: Lelah skala 7/10, cuaca cerah" />
+        </div>
+      </div>
+      <div>
+        <button class="btn btn-primary" onclick="addLog()">Simpan Catatan</button>
+        <button class="btn btn-success" onclick="exportExcel()">Unduh Laporan Excel (.XLS Rapi)</button>
+        <button class="btn btn-outline" onclick="exportCSV()">Unduh CSV (Standar Excel ID)</button>
+        <button class="btn btn-danger" onclick="clearLogs()">Hapus Semua</button>
+      </div>
+
+      <!-- KOTAK SINKRONISASI JSON -->
+      <div class="sync-box">
+        <h3>Sinkronisasi Data Antar-Perangkat (.JSON)</h3>
+        <p style="font-size:0.82rem; color:var(--muted); margin-bottom:6px;">
+          Simpan seluruh riwayat logbook &amp; pengaturan kalkulator ke file <code>.json</code> untuk dicadangkan atau dipindahkan ke perangkat lain.
+        </p>
+        <input type="file" id="json-upload" accept=".json" style="display:none;" onchange="importJSON(event)" />
+        <button class="btn btn-primary" onclick="exportJSON()">Simpan / Unduh .JSON</button>
+        <button class="btn btn-warning" onclick="document.getElementById('json-upload').click()">Upload / Impor .JSON</button>
+      </div>
+
+      <div class="table-wrap" style="margin-top:16px;">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Tanggal</th>
+              <th>Jenis Sesi</th>
+              <th>Hasil Uji</th>
+              <th>Pace</th>
+              <th>HR / VO2 Max</th>
+              <th>Catatan</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="log-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: BUKU PANDUAN PDF VIEWER -->
+  <div id="book" class="panel">
+    <div class="card">
+      <h2>Buku Panduan Uji Lapangan (Edisi Validasi Ilmiah — 8 Halaman)</h2>
+      <div class="info-note">
+        <strong>Petunjuk GitHub:</strong> Pastikan file PDF buku panduan diletakkan di folder yang sama dengan <code>index.html</code> pada repositori GitHub Anda dengan nama persis <strong><code>Panduan_Uji_Fisik_M_Faris_Muhadriyan.pdf</code></strong> agar otomatis terbuka di bingkai baca di bawah ini. Anda juga bisa membuka file PDF lokal kapan saja lewat tombol pilih file.
+      </div>
+
+      <div class="pdf-toolbar">
+        <div>
+          <span style="font-size:0.85rem; color:#cbd5e1;">Sumber Aktif: <strong id="pdf-source-label" style="color:#93c5fd;">Panduan_Uji_Fisik_M_Faris_Muhadriyan.pdf</strong></span>
+        </div>
+        <div>
+          <input type="file" id="pdf-local-upload" accept="application/pdf" style="display:none;" onchange="loadLocalPDF(event)" />
+          <button class="btn btn-warning" style="margin-top:0;" onclick="document.getElementById('pdf-local-upload').click()">Buka PDF dari Perangkat</button>
+          <button class="btn btn-outline" style="margin-top:0;" onclick="resetDefaultPDF()">Reset ke File GitHub</button>
+          <a id="pdf-download-link" href="Panduan_Uji_Fisik_M_Faris_Muhadriyan.pdf" target="_blank" class="btn btn-primary" style="margin-top:0;">Buka Layar Penuh / Unduh</a>
+        </div>
+      </div>
+
+      <div class="pdf-frame-wrap">
+        <iframe id="pdf-viewer-frame" src="Panduan_Uji_Fisik_M_Faris_Muhadriyan.pdf#view=FitH" title="Viewer Buku Panduan Uji Fisik M. Faris Muhadriyan"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 6: REFERENSI JURNAL -->
+  <div id="ref" class="panel">
+    <div class="card">
+      <h2>Daftar Referensi Jurnal &amp; Literatur Ilmiah Terverifikasi</h2>
+      <ol class="ref-list">
+        <li>
+          <strong>L&eacute;ger, L. A., &amp; Lambert, J. (1982).</strong> <em>A maximal multistage 20-m shuttle run test to predict VO<sub>2</sub> max.</em> European Journal of Applied Physiology and Occupational Physiology, 49(1), 1–12. DOI: 10.1007/BF00428958.<br>
+          <span style="color:var(--muted);">Rujukan utama protokol lintasan 20 meter, sinyal audio beep, serta validasi korelasi Bleep Test terhadap pengukuran VO<sub>2</sub> max laboratorium.</span>
+        </li>
+        <li>
+          <strong>L&eacute;ger, L. A., Mercier, D., Gadoury, C., &amp; Lambert, J. (1988).</strong> <em>The multistage 20 metre shuttle run test for aerobic fitness.</em> Journal of Sports Sciences, 6(2), 93–101. DOI: 10.1080/02640418808729800.<br>
+          <span style="color:var(--muted);">Rujukan standar struktur 21 level, peningkatan kecepatan bertahap 0,5 km/jam per menit, serta persamaan regresi VO<sub>2</sub> max.</span>
+        </li>
+        <li>
+          <strong>Cooper, K. H. (1968).</strong> <em>A means of assessing maximal oxygen intake: Correlation between field and treadmill testing.</em> Journal of the American Medical Association (JAMA), 203(3), 201–204. DOI: 10.1001/jama.1968.03140030033008.<br>
+          <span style="color:var(--muted);">Rujukan dasar tes lari 12 menit (Cooper Test) sebagai instrumen evaluasi daya tahan kardiorespirasi lapangan (korelasi r = 0,897).</span>
+        </li>
+        <li>
+          <strong>Riegel, P. S. (1981).</strong> <em>Athletic Records and Human Endurance: A time-vs.-distance equation describing world-record performances.</em> American Scientist, 69(3), 285–290.<br>
+          <span style="color:var(--muted);">Rujukan persamaan eksponensial T<sub>2</sub> = T<sub>1</sub> &times; (D<sub>2</sub>/D<sub>1</sub>)<sup>1,06</sup> untuk konversi catatan lari 5 km ke estimasi lari 12 menit.</span>
+        </li>
+        <li>
+          <strong>American College of Sports Medicine (ACSM). (2021).</strong> <em>ACSM's Guidelines for Exercise Testing and Prescription</em> (11th ed.). Wolters Kluwer.<br>
+          <span style="color:var(--muted);">Rujukan klasifikasi zona intensitas latihan berdasarkan persentase HR maksimal, prinsip progressive overload, dan fase tapering.</span>
+        </li>
+        <li>
+          <strong>Seiler, S. (2010).</strong> <em>What is best practice for training intensity and duration distribution in endurance athletes?</em> International Journal of Sports Physiology and Performance, 5(3), 276–291. DOI: 10.1123/ijspp.5.3.276.<br>
+          <span style="color:var(--muted);">Rujukan pembagian fisiologis antara Easy Run (Zona 2), Tempo Run (ambang laktat), dan Interval intensitas tinggi.</span>
+        </li>
+        <li>
+          <strong>Fox, S. M., Naughton, J. P., &amp; Haskell, W. L. (1971).</strong> <em>Physical activity and the prevention of coronary heart disease.</em> Annals of Clinical Research, 3(6), 404–432.<br>
+          <span style="color:var(--muted);">Rujukan persamaan estimasi denyut jantung maksimal HR<sub>max</sub> = 220 &minus; usia pada tabel zona detak jantung.</span>
+        </li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<footer>
+  This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.
+</footer>
+
+<script>
+  function openTab(id, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // PDF Viewer Controls
+  const DEFAULT_PDF_NAME = 'Panduan_Uji_Fisik_M_Faris_Muhadriyan.pdf';
+  let currentBlobURL = null;
+
+  function loadLocalPDF(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    if (currentBlobURL) URL.revokeObjectURL(currentBlobURL);
+    currentBlobURL = URL.createObjectURL(file);
+    document.getElementById('pdf-viewer-frame').src = currentBlobURL + '#view=FitH';
+    document.getElementById('pdf-source-label').textContent = file.name + ' (Lokal)';
+    document.getElementById('pdf-download-link').href = currentBlobURL;
+    event.target.value = '';
+  }
+
+  function resetDefaultPDF() {
+    if (currentBlobURL) {
+      URL.revokeObjectURL(currentBlobURL);
+      currentBlobURL = null;
+    }
+    document.getElementById('pdf-viewer-frame').src = DEFAULT_PDF_NAME + '#view=FitH';
+    document.getElementById('pdf-source-label').textContent = DEFAULT_PDF_NAME;
+    document.getElementById('pdf-download-link').href = DEFAULT_PDF_NAME;
+  }
+
+  // Protokol 21 Level Leger (1988)
+  const levels = [
+    {lvl:1, spd:8.5, shuttles:7}, {lvl:2, spd:9.0, shuttles:8}, {lvl:3, spd:9.5, shuttles:8},
+    {lvl:4, spd:10.0, shuttles:9}, {lvl:5, spd:10.5, shuttles:9}, {lvl:6, spd:11.0, shuttles:10},
+    {lvl:7, spd:11.5, shuttles:10}, {lvl:8, spd:12.0, shuttles:11}, {lvl:9, spd:12.5, shuttles:11},
+    {lvl:10, spd:13.0, shuttles:11}, {lvl:11, spd:13.5, shuttles:12}, {lvl:12, spd:14.0, shuttles:12},
+    {lvl:13, spd:14.5, shuttles:13}, {lvl:14, spd:15.0, shuttles:13}, {lvl:15, spd:15.5, shuttles:13},
+    {lvl:16, spd:16.0, shuttles:14}, {lvl:17, spd:16.5, shuttles:14}, {lvl:18, spd:17.0, shuttles:15},
+    {lvl:19, spd:17.5, shuttles:15}, {lvl:20, spd:18.0, shuttles:16}, {lvl:21, spd:18.5, shuttles:16}
+  ];
+
+  const sel = document.getElementById('start-lvl');
+  levels.forEach((l, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = `Level ${l.lvl} (${l.spd.toFixed(1)} km/jam - ${l.shuttles} balikan)`;
+    sel.appendChild(opt);
+  });
+
+  let audioCtx, timer, animFrame, running = false;
+  let curIdx = 0, curShuttle = 1, totalDist = 0, dir = 1;
+
+  function beep(freq = 880, dur = 0.25) {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.frequency.value = freq;
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    osc.stop(audioCtx.currentTime + dur);
+  }
+
+  function startBleep() {
+    if (running) return;
+    running = true;
+    curIdx = parseInt(sel.value, 10);
+    curShuttle = 1;
+    totalDist = levels.slice(0, curIdx).reduce((a, b) => a + b.shuttles * 20, 0);
+    dir = 1;
+    runShuttle();
+  }
+
+  function runShuttle() {
+    if (!running || curIdx >= levels.length) { stopBleep(); return; }
+    const data = levels[curIdx];
+    const secPerShuttle = 20 / (data.spd / 3.6);
+    const vo2 = (3.46 * (data.spd + curShuttle / (data.shuttles * 2)) + 12.2).toFixed(1);
+
+    document.getElementById('bt-lvl').textContent = `${data.lvl} / ${curShuttle}`;
+    document.getElementById('bt-spd').textContent = `${data.spd.toFixed(1)} km/j`;
+    document.getElementById('bt-dist').textContent = `${totalDist} m`;
+    document.getElementById('bt-vo2').textContent = vo2;
+
+    beep(curShuttle === 1 ? 1050 : 880, curShuttle === 1 ? 0.45 : 0.22);
+
+    const start = performance.now();
+    const runner = document.getElementById('runner');
+    function animate(now) {
+      if (!running) return;
+      const p = Math.min((now - start) / (secPerShuttle * 1000), 1);
+      const pos = dir === 1 ? p * 88 : (1 - p) * 88;
+      runner.style.left = pos + '%';
+      if (p < 1) animFrame = requestAnimationFrame(animate);
+    }
+    animFrame = requestAnimationFrame(animate);
+
+    timer = setTimeout(() => {
+      totalDist += 20;
+      dir *= -1;
+      if (curShuttle < data.shuttles) {
+        curShuttle++;
+      } else {
+        curIdx++;
+        curShuttle = 1;
+      }
+      runShuttle();
+    }, secPerShuttle * 1000);
+  }
+
+  function stopBleep() {
+    running = false;
+    clearTimeout(timer);
+    cancelAnimationFrame(animFrame);
+  }
+
+  function saveBleepToLog() {
+    stopBleep();
+    const lvlText = document.getElementById('bt-lvl').textContent;
+    const spdText = document.getElementById('bt-spd').textContent;
+    const distText = document.getElementById('bt-dist').textContent;
+    const vo2Text = document.getElementById('bt-vo2').textContent;
+    const date = new Date().toISOString().slice(0, 10);
+    const logs = JSON.parse(localStorage.getItem('faris_run_logs') || '[]');
+    logs.unshift({
+      date: date,
+      type: 'Bleep Test',
+      res: `Level ${lvlText} (${distText})`,
+      pace: spdText,
+      hr: `Est. VO2 max: ${vo2Text}`,
+      note: 'Simulasi Audio 20m'
+    });
+    localStorage.setItem('faris_run_logs', JSON.stringify(logs));
+    renderLogs();
+    alert('Skor Bleep Test berhasil dicatat ke tab Logbook!');
+  }
+
+  // Kalkulator Lari & HR
+  function saveSettings() {
+    const settings = {
+      t5k: document.getElementById('in-5k').value,
+      age: document.getElementById('in-age').value
+    };
+    localStorage.setItem('faris_run_settings', JSON.stringify(settings));
+  }
+
+  function loadSettings() {
+    const saved = JSON.parse(localStorage.getItem('faris_run_settings') || 'null');
+    if (saved) {
+      if (saved.t5k) document.getElementById('in-5k').value = saved.t5k;
+      if (saved.age) document.getElementById('in-age').value = saved.age;
+    }
+  }
+
+  function calcRun() {
+    const t5k = parseFloat(document.getElementById('in-5k').value) || 34;
+    const paceSec = (t5k * 60) / 5;
+    const pm = Math.floor(paceSec / 60);
+    const ps = Math.round(paceSec % 60).toString().padStart(2, '0');
+    document.getElementById('out-pace').textContent = `${pm}:${ps} /km`;
+
+    const dist12 = Math.round(5000 * Math.pow(12 / t5k, 1 / 1.06));
+    document.getElementById('out-12m').textContent = `${dist12.toLocaleString('id-ID')} m`;
+
+    const vo2 = ((dist12 - 504.9) / 44.73).toFixed(1);
+    document.getElementById('out-vo2').textContent = vo2;
+  }
+
+  function calcHR() {
+    const age = parseInt(document.getElementById('in-age').value, 10) || 22;
+    const hrMax = 220 - age;
+    document.getElementById('out-hrmax').textContent = `${hrMax} bpm`;
+
+    const zones = [
+      {name: 'Easy Run', z: 'Zona 2 (60–70%)', r: `${Math.round(hrMax*0.6)}–${Math.round(hrMax*0.7)} bpm`, p: '7:00–7:30 /km', f: 'Sangat nyaman (bicara lancar); membangun kapiler & pemulihan otot'},
+      {name: 'Long Run', z: 'Zona 2–3 (65–75%)', r: `${Math.round(hrMax*0.65)}–${Math.round(hrMax*0.75)} bpm`, p: '6:45–7:15 /km', f: 'Stabil & terkendali; meningkatkan volume pompa jantung'},
+      {name: 'Tempo Run', z: 'Zona 3–4 (80–88%)', r: `${Math.round(hrMax*0.8)}–${Math.round(hrMax*0.88)} bpm`, p: '5:20–6:00 /km', f: 'Napas berat beraturan; menaikkan ambang laktat'},
+      {name: 'Interval', z: 'Zona 4–5 (90–100%)', r: `${Math.round(hrMax*0.9)}–${hrMax} bpm`, p: '4:40–5:00 /km', f: 'Terengah maksimal; mendongkrak VO2 max & kecepatan'}
+    ];
+    document.getElementById('hr-table').innerHTML = zones.map(z =>
+      `<tr><td><strong>${z.name}</strong></td><td>${z.z}</td><td>${z.r}</td><td>${z.p}</td><td>${z.f}</td></tr>`
+    ).join('');
+  }
+
+  // Logbook LocalStorage, Excel, CSV & JSON Sync
+  function renderLogs() {
+    const logs = JSON.parse(localStorage.getItem('faris_run_logs') || '[]');
+    if (logs.length === 0) {
+      document.getElementById('log-body').innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--muted);">Belum ada catatan uji coba.</td></tr>';
+      return;
+    }
+    document.getElementById('log-body').innerHTML = logs.map((l, idx) =>
+      `<tr>
+        <td>${idx + 1}</td>
+        <td>${l.date}</td>
+        <td>${l.type}</td>
+        <td><strong>${l.res}</strong></td>
+        <td>${l.pace || '-'}</td>
+        <td>${l.hr || '-'}</td>
+        <td>${l.note || '-'}</td>
+        <td><button onclick="deleteLog(${idx})" style="background:none; border:none; color:#ef4444; cursor:pointer; font-weight:bold;">Hapus</button></td>
+      </tr>`
+    ).join('');
+  }
+
+  function addLog() {
+    const date = document.getElementById('log-date').value || new Date().toISOString().slice(0, 10);
+    const type = document.getElementById('log-type').value;
+    const res = document.getElementById('log-res').value.trim();
+    const pace = document.getElementById('log-pace').value.trim();
+    const hr = document.getElementById('log-hr').value.trim();
+    const note = document.getElementById('log-note').value.trim();
+    if (!res) return alert('Isi hasil jarak atau level terlebih dahulu.');
+
+    const logs = JSON.parse(localStorage.getItem('faris_run_logs') || '[]');
+    logs.unshift({date, type, res, pace, hr, note});
+    localStorage.setItem('faris_run_logs', JSON.stringify(logs));
+
+    document.getElementById('log-res').value = '';
+    document.getElementById('log-pace').value = '';
+    document.getElementById('log-hr').value = '';
+    document.getElementById('log-note').value = '';
+    renderLogs();
+  }
+
+  function deleteLog(index) {
+    const logs = JSON.parse(localStorage.getItem('faris_run_logs') || '[]');
+    logs.splice(index, 1);
+    localStorage.setItem('faris_run_logs', JSON.stringify(logs));
+    renderLogs();
+  }
+
+  function escHTML(str) {
+    return String(str || '-').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function exportExcel() {
+    const logs = JSON.parse(localStorage.getItem('faris_run_logs') || '[]');
+    if (logs.length === 0) return alert('Belum ada data catatan untuk diunduh ke Excel.');
+
+    const t5k = document.getElementById('in-5k').value || '34';
+    const age = document.getElementById('in-age').value || '22';
+    const est12m = document.getElementById('out-12m').textContent;
+    const estVo2 = document.getElementById('out-vo2').textContent;
+
+    let rowsHTML = '';
+    logs.forEach((l, i) => {
+      const bg = i % 2 === 0 ? '#ffffff' : '#f1f5f9';
+      rowsHTML += `
+        <tr style="background-color:${bg};">
+          <td style="border:1px solid #94a3b8; padding:6px; text-align:center;">${i + 1}</td>
+          <td style="border:1px solid #94a3b8; padding:6px; text-align:center;">${escHTML(l.date)}</td>
+          <td style="border:1px solid #94a3b8; padding:6px;">${escHTML(l.type)}</td>
+          <td style="border:1px solid #94a3b8; padding:6px; font-weight:bold;">${escHTML(l.res)}</td>
+          <td style="border:1px solid #94a3b8; padding:6px; text-align:center;">${escHTML(l.pace)}</td>
+          <td style="border:1px solid #94a3b8; padding:6px; text-align:center;">${escHTML(l.hr)}</td>
+          <td style="border:1px solid #94a3b8; padding:6px;">${escHTML(l.note)}</td>
+        </tr>`;
+    });
+
+    const excelHTML = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+      <head><meta charset="UTF-8"></head>
+      <body style="font-family: Calibri, Arial, sans-serif;">
+        <table>
+          <tr>
+            <td colspan="7" style="font-size:15pt; font-weight:bold; background-color:#0f172a; color:#ffffff; padding:10px;">
+              LOGBOOK UJI COBA FISIK &amp; BLEEP TEST — M. FARIS MUHADRIYAN
+            </td>
+          </tr>
+          <tr>
+            <td colspan="7" style="font-size:10pt; background-color:#e2e8f0; color:#1e293b; padding:6px;">
+              Baseline 5 Km: ${escHTML(t5k)} Menit | Usia: ${escHTML(age)} Tahun | Estimasi Lari 12 Menit: ${escHTML(est12m)} | Estimasi VO2 Max: ${escHTML(estVo2)}
+            </td>
+          </tr>
+          <tr><td colspan="7"></td></tr>
+          <tr style="background-color:#1e3a8a; color:#ffffff; font-weight:bold;">
+            <th style="border:1px solid #1e3a8a; padding:8px; width:45px;">No</th>
+            <th style="border:1px solid #1e3a8a; padding:8px; width:105px;">Tanggal</th>
+            <th style="border:1px solid #1e3a8a; padding:8px; width:180px;">Jenis Sesi</th>
+            <th style="border:1px solid #1e3a8a; padding:8px; width:170px;">Hasil Uji</th>
+            <th style="border:1px solid #1e3a8a; padding:8px; width:115px;">Pace Rata-Rata</th>
+            <th style="border:1px solid #1e3a8a; padding:8px; width:145px;">HR / VO2 Max</th>
+            <th style="border:1px solid #1e3a8a; padding:8px; width:240px;">Catatan Lapangan</th>
+          </tr>
+          ${rowsHTML}
+        </table>
+      </body>
+      </html>`;
+
+    const blob = new Blob(['\ufeff' + excelHTML], {type: 'application/vnd.ms-excel;charset=utf-8;'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const dateStr = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `Logbook_Uji_Fisik_Faris_${dateStr}.xls`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function exportCSV() {
+    const logs = JSON.parse(localStorage.getItem('faris_run_logs') || '[]');
+    if (logs.length === 0) return alert('Belum ada data catatan untuk diunduh.');
+
+    const sep = ';';
+    const clean = (val) => `"${String(val || '-').replace(/"/g, '""')}"`;
+    let csv = `sep=${sep}\r\n`;
+    csv += ['No', 'Tanggal', 'Jenis Sesi', 'Hasil Uji', 'Pace Rata-Rata', 'HR / VO2 Max', 'Catatan Lapangan'].map(clean).join(sep) + '\r\n';
+
+    logs.forEach((l, i) => {
+      csv += [i + 1, l.date, l.type, l.res, l.pace || '-', l.hr || '-', l.note || '-'].map(clean).join(sep) + '\r\n';
+    });
+
+    const blob = new Blob(['\ufeff' + csv], {type: 'text/csv;charset=utf-8;'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const dateStr = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `Logbook_Uji_Fisik_Faris_${dateStr}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function exportJSON() {
+    const logs = JSON.parse(localStorage.getItem('faris_run_logs') || '[]');
+    const settings = JSON.parse(localStorage.getItem('faris_run_settings') || '{}');
+    const payload = {
+      owner: 'M. Faris Muhadriyan',
+      exported_at: new Date().toISOString(),
+      settings: settings,
+      logs: logs
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const dateStr = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `data_uji_fisik_faris_${dateStr}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importJSON(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = JSON.parse(e.target.result);
+        const importedLogs = Array.isArray(data) ? data : (data.logs || []);
+        if (!Array.isArray(importedLogs)) throw new Error('Format JSON tidak valid.');
+
+        const existingLogs = JSON.parse(localStorage.getItem('faris_run_logs') || '[]');
+        const merge = confirm(
+          `Ditemukan ${importedLogs.length} catatan dalam file JSON.\n\nKlik OK untuk MENGGABUNGKAN dengan data saat ini, atau klik Cancel untuk MENIMPA seluruh data lama.`
+        );
+
+        let finalLogs;
+        if (merge) {
+          const combined = [...importedLogs, ...existingLogs];
+          const uniqueMap = new Map();
+          combined.forEach(item => {
+            const key = `${item.date}|${item.type}|${item.res}|${item.pace || ''}|${item.hr || ''}`;
+            if (!uniqueMap.has(key)) uniqueMap.set(key, item);
+          });
+          finalLogs = Array.from(uniqueMap.values());
+        } else {
+          finalLogs = importedLogs;
+        }
+
+        localStorage.setItem('faris_run_logs', JSON.stringify(finalLogs));
+
+        if (data.settings) {
+          localStorage.setItem('faris_run_settings', JSON.stringify(data.settings));
+          loadSettings();
+          calcRun();
+          calcHR();
+        }
+
+        renderLogs();
+        alert(`Sinkronisasi berhasil! Total ${finalLogs.length} catatan tersimpan di perangkat ini.`);
+      } catch (err) {
+        alert('Gagal membaca file JSON: ' + err.message);
+      }
+      event.target.value = '';
+    };
+    reader.readAsText(file);
+  }
+
+  function clearLogs() {
+    if (confirm('Hapus semua riwayat logbook di perangkat ini?')) {
+      localStorage.removeItem('faris_run_logs');
+      renderLogs();
+    }
+  }
+
+  document.getElementById('log-date').value = new Date().toISOString().slice(0, 10);
+  loadSettings();
+  calcRun();
+  calcHR();
+  renderLogs();
+</script>
+</body>
+</html>
